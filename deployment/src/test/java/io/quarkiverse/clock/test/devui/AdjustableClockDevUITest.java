@@ -37,7 +37,7 @@ public class AdjustableClockDevUITest extends DevUIJsonRPCTest {
     public void stateDescribesAdjustableClock() throws Exception {
         JsonNode state = executeJsonRPCMethod("reset");
         assertEquals("adjustable", state.get("type").asString());
-        assertEquals("Z", state.get("zone").asString());
+        assertEquals("UTC", state.get("zone").asString());
         assertTrue(state.get("adjustable").asBoolean());
         assertTrue(state.path("fixedInstant").isMissingNode() || state.get("fixedInstant").isNull());
     }

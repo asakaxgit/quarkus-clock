@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
@@ -39,7 +41,7 @@ public class ClockJsonRpcService {
         return new ClockState(
                 type.name().toLowerCase(),
                 label(type),
-                clock.getZone().getId(),
+                zoneLabel(clock.getZone()),
                 current.truncatedTo(ChronoUnit.MILLIS).toString(),
                 system.truncatedTo(ChronoUnit.MILLIS).toString(),
                 towardZeroSeconds(Duration.between(system, current)),
@@ -53,7 +55,8 @@ public class ClockJsonRpcService {
         try {
             adjustable.forward(parsed);
         } catch (DateTimeException | ArithmeticException e) {
-            throw new IllegalArgumentException("Moving by " + parsed + " goes past the supported range of Instant.", e);
+            throw new IllegalArgumentException("Moving by " + duration.strip() + " goes past the supported range of Instant.",
+                    e);
         }
         return getState();
     }
@@ -96,6 +99,10 @@ public class ClockJsonRpcService {
         }
     }
 
+    private static String zoneLabel(ZoneId zone) {
+        return ZoneOffset.UTC.equals(zone.normalized()) ? "UTC" : zone.getId();
+    }
+
     private static long towardZeroSeconds(Duration duration) {
         return duration.isNegative() ? -duration.negated().getSeconds() : duration.getSeconds();
     }
@@ -110,7 +117,7 @@ public class ClockJsonRpcService {
      *
      * @param type {@code system}, {@code fixed} or {@code adjustable}
      * @param typeLabel display label of the type
-     * @param zone zone ID of the clock
+     * @param zone zone of the clock; {@code UTC} for the UTC offset
      * @param instant {@code clock.instant()} as ISO-8601, millisecond precision
      * @param systemInstant {@code Instant.now()} as ISO-8601, millisecond precision
      * @param differenceSeconds whole seconds of {@code instant - systemInstant}, rounded toward zero

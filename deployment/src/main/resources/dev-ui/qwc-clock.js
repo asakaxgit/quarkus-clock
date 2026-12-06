@@ -11,6 +11,8 @@ import 'qui-badge';
 const POLL_INTERVAL_MS = 1000;
 // A poll that takes longer than this means the app is restarting or gone.
 const POLL_TIMEOUT_MS = 3000;
+// Requests sent while the app restarts can be dropped without a reply.
+const ACTION_TIMEOUT_MS = 10000;
 // Differences below this are clock jitter, not a moved clock.
 const HIGHLIGHT_THRESHOLD_SECONDS = 60;
 
@@ -99,7 +101,18 @@ const formatDifference = (seconds) => {
     return seconds > 0 ? `+${text} ahead of system` : `${text} behind system`;
 };
 
-const errorMessage = (err) => err?.error?.message ?? err?.message ?? 'The request failed.';
+// The Dev UI prefixes server errors with "Method [namespace_method] failed: ".
+class TimeoutError extends Error {}
+
+const withTimeout = (promise, ms, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new TimeoutError(message)), ms);
+    promise.then(
+        (value) => { clearTimeout(timer); resolve(value); },
+        (err) => { clearTimeout(timer); reject(err); });
+});
+
+const errorMessage = (err) => String(err?.error?.message ?? err?.message ?? 'The request failed.')
+    .replace(/^Method \[[^\]]*\] failed: /, '');
 
 /**
  * Dev UI page of quarkus-clock: shows the injected Clock and, for the adjustable clock,
@@ -146,8 +159,12 @@ export class QwcClock extends QwcHotReloadElement {
             color: var(--lumo-warning-text-color, var(--lumo-secondary-text-color));
             font-weight: 600;
         }
+        .state-error {
+            color: var(--lumo-error-text-color);
+            font-weight: 600;
+        }
         .now {
-            font-family: var(--lumo-font-family-monospace, monospace);
+            font-family: var(--lumo-font-family-monospace, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
             font-size: 30px;
             font-weight: 600;
             margin: var(--lumo-space-m) 0 var(--lumo-space-xs);
@@ -165,7 +182,7 @@ export class QwcClock extends QwcHotReloadElement {
         }
         .meta dd {
             margin: 0;
-            font-family: var(--lumo-font-family-monospace, monospace);
+            font-family: var(--lumo-font-family-monospace, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
             overflow-wrap: anywhere;
         }
         .drift {
@@ -265,12 +282,28 @@ export class QwcClock extends QwcHotReloadElement {
                 flex-direction: column;
                 align-items: stretch;
             }
+            .meta {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .meta dd {
+                margin-bottom: var(--lumo-space-s);
+            }
+        }
+        @container (max-width: 480px) {
+            :host {
+                padding: var(--lumo-space-s);
+            }
+            .panel {
+                padding: var(--lumo-space-m);
+            }
         }
     `;
 
     static properties = {
         _state: { state: true },
         _offline: { state: true },
+        _stateError: { state: true },
         _busy: { state: true },
         _duration: { state: true },
         _durationError: { state: true },
@@ -283,6 +316,7 @@ export class QwcClock extends QwcHotReloadElement {
         super();
         this._state = null;
         this._offline = false;
+        this._stateError = null;
         this._busy = null;
         this._duration = '';
         this._durationError = false;
@@ -291,6 +325,8 @@ export class QwcClock extends QwcHotReloadElement {
         this._instantEdited = false;
         this._announcement = '';
         this._pollInFlight = false;
+        this._pollSeq = 0;
+        this._appliedSeq = 0;
         this._timer = null;
         this._onVisibilityChange = () => this._syncPolling();
     }
@@ -337,20 +373,30 @@ export class QwcClock extends QwcHotReloadElement {
     }
 
     async _refresh() {
-        // While the app is down, requests queue up in the Dev UI; keep at most one waiting.
-        if (this._pollInFlight) {
+        // Requests sent while the socket is down only queue up; reconnecting calls hotReload().
+        if (this._pollInFlight || !connectionState.current.isConnected) {
             return;
         }
+        const seq = ++this._pollSeq;
         this._pollInFlight = true;
-        const slow = setTimeout(() => { this._offline = true; }, POLL_TIMEOUT_MS);
         try {
-            const response = await this.jsonRpc.getState();
-            this._applyState(response.result);
+            const response = await withTimeout(this.jsonRpc.getState(), POLL_TIMEOUT_MS, 'getState timed out');
+            // A poll abandoned after a timeout can still answer later; never let it overwrite newer state.
+            if (seq > this._appliedSeq) {
+                this._appliedSeq = seq;
+                this._applyState(response.result);
+            }
             this._offline = false;
+            this._stateError = null;
         } catch (err) {
-            this._offline = true;
+            // A timeout means the app is away; an error reply means it is up but cannot build the clock.
+            if (err instanceof TimeoutError) {
+                this._offline = true;
+            } else {
+                this._offline = false;
+                this._stateError = errorMessage(err);
+            }
         } finally {
-            clearTimeout(slow);
             this._pollInFlight = false;
         }
     }
@@ -369,8 +415,10 @@ export class QwcClock extends QwcHotReloadElement {
         }
         this._busy = key;
         try {
-            const response = await call();
+            const response = await withTimeout(call(), ACTION_TIMEOUT_MS,
+                'The application did not respond. Try again once it is back.');
             const state = response.result;
+            this._appliedSeq = ++this._pollSeq;
             this._instantEdited = false;
             this._applyState(state);
             const message = describe(toSeconds(state.instant));
@@ -451,7 +499,9 @@ export class QwcClock extends QwcHotReloadElement {
 
     render() {
         if (!this._state) {
-            return html`<div class="panel">Loading the clock state…</div>`;
+            return html`<div class="panel">${this._stateError
+                ? html`<span class="state-error">Cannot read the clock: ${this._stateError}</span>`
+                : 'Loading the clock state…'}</div>`;
         }
         return html`
             ${this._renderState()}
@@ -477,13 +527,14 @@ export class QwcClock extends QwcHotReloadElement {
         const highlighted = Math.abs(s.differenceSeconds) >= HIGHLIGHT_THRESHOLD_SECONDS;
         const driftClass = highlighted ? (s.differenceSeconds > 0 ? 'drift ahead' : 'drift') : '';
         return html`
-            <section class="panel ${this._offline ? 'offline' : ''}" aria-busy="${this._offline}">
+            <section class="panel ${this._offline || this._stateError ? 'offline' : ''}" aria-busy="${this._offline}">
                 <h3>Current state</h3>
                 <div class="status-row">
                     ${this._renderBadge(s.type, s.typeLabel)}
                     <span>Zone ${s.zone}</span>
                     <span>${BEHAVIOUR[s.type] ?? ''}</span>
                     ${this._offline ? html`<span class="waiting">Waiting for the application…</span>` : nothing}
+                    ${this._stateError ? html`<span class="state-error">Cannot read the clock: ${this._stateError}</span>` : nothing}
                 </div>
                 <div class="now">${toSeconds(s.instant)}</div>
                 <dl class="meta">
@@ -504,7 +555,7 @@ export class QwcClock extends QwcHotReloadElement {
     }
 
     _renderControls() {
-        const disabled = this._busy !== null || this._offline;
+        const disabled = this._busy !== null || this._offline || this._stateError !== null;
         const durationValid = isValidDuration(this._duration);
         const instantValid = isValidInstant(this._instant);
         return html`

@@ -58,7 +58,7 @@ class ClockJsonRpcServiceTest {
     void forwardPastInstantMaxIsRejected() {
         ClockJsonRpcService service = adjustable("+1000000000-12-31T23:00:00Z");
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> service.forward("P1D"));
-        assertTrue(e.getMessage().contains("supported range"), e.getMessage());
+        assertEquals("Moving by P1D goes past the supported range of Instant.", e.getMessage());
         assertEquals("+1000000000-12-31T23:00:00Z", service.getState().instant());
     }
 
@@ -84,7 +84,7 @@ class ClockJsonRpcServiceTest {
         ClockJsonRpcService.ClockState state = service.getState();
         assertEquals("system", state.type());
         assertEquals("System", service.getTypeLabel());
-        assertEquals("Z", state.zone());
+        assertEquals("UTC", state.zone());
         assertFalse(state.adjustable());
         assertNull(state.fixedInstant());
         assertTrue(Math.abs(state.differenceSeconds()) <= 1);
