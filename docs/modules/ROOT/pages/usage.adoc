@@ -42,3 +42,13 @@ include::{examples-dir}/AdjustableClockExample.java[]
 * `reset()` — set the clock back to `Instant.now()`
 
 Use `io.quarkus.arc.ClientProxy.unwrap(clock)` when the injected bean is a client proxy (typical for an `@ApplicationScoped` producer).
+
+== Dev UI
+
+In dev mode (`quarkus:dev`), the *Clock* card on the Dev UI Extensions page shows the active clock type.
+Its page shows the current `clock.instant()` next to the system time, refreshed every second.
+
+With `quarkus.clock.type=adjustable`, the page can also move the clock forward (or back, with a negative duration such as `-PT1H`), travel to an instant, and reset it to the system time.
+Changes apply to the running application immediately. A hot reload or restart recreates the clock and discards them.
+
+TIP: Set `%dev.quarkus.clock.type=adjustable` to use the adjustable clock only in dev mode.

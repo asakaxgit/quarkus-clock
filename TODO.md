@@ -288,7 +288,7 @@ JavaScript-only items from that roadmap are intentionally skipped: timers/schedu
 
 ### Dev UI
 
-- [ ] Dev UI control panel: show the active clock type and current time, and control the adjustable clock (fix, forward, travel, reset)
+- [x] Dev UI control panel: show the active clock type and current time, and control the adjustable clock (fix, forward, travel, reset)
 
 ## Related (non-docs) backlog
 
