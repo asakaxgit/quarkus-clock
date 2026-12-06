@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
@@ -88,6 +89,23 @@ class ClockJsonRpcServiceTest {
         assertFalse(state.adjustable());
         assertNull(state.fixedInstant());
         assertTrue(Math.abs(state.differenceSeconds()) <= 1);
+    }
+
+    @Test
+    void systemDefaultZoneClockState() {
+        ClockJsonRpcService service = service(Clock.systemDefaultZone(), ClockType.SYSTEM_DEFAULT_ZONE, null);
+        ClockJsonRpcService.ClockState state = service.getState();
+        ZoneId zone = Clock.systemDefaultZone().getZone();
+        assertEquals("system-default-zone", state.type());
+        assertEquals("System default zone", service.getTypeLabel());
+        assertEquals(ZoneOffset.UTC.equals(zone.normalized()) ? "UTC" : zone.getId(), state.zone());
+        assertFalse(state.adjustable());
+        assertNull(state.fixedInstant());
+        assertTrue(Math.abs(state.differenceSeconds()) <= 1);
+
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> service.forward("PT1H"));
+        assertEquals("The system-default-zone clock is read-only. Set quarkus.clock.type=adjustable to change it.",
+                e.getMessage());
     }
 
     @Test

@@ -9,7 +9,7 @@ Configuration properties use the `quarkus.clock` prefix.
 
 |`quarkus.clock.type`
 |`system`
-|One of `system`, `fixed`, `adjustable`. Enum values are matched case-insensitively.
+|One of `system`, `system-default-zone`, `fixed`, `adjustable`. Enum values are matched case-insensitively.
 
 |`quarkus.clock.fixed-instant`
 |_(empty)_

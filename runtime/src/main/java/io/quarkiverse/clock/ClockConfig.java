@@ -12,7 +12,7 @@ public interface ClockConfig {
 
     /**
      * The clock implementation to use.
-     * Supported values: {@code system}, {@code fixed}, {@code adjustable}.
+     * Supported values: {@code system}, {@code system-default-zone}, {@code fixed}, {@code adjustable}.
      */
     @WithDefault("system")
     ClockType type();

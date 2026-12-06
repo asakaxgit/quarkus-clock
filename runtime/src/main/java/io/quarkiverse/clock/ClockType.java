@@ -5,6 +5,7 @@ package io.quarkiverse.clock;
  */
 public enum ClockType {
     SYSTEM,
+    SYSTEM_DEFAULT_ZONE,
     FIXED,
     ADJUSTABLE
 }

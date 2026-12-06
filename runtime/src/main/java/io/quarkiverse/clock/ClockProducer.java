@@ -33,7 +33,8 @@ public class ClockProducer {
                                     "quarkus.clock.fixed-instant must be set when quarkus.clock.type=fixed"))),
                     ZoneOffset.UTC);
             case ADJUSTABLE -> new AdjustableClock();
-            default -> Clock.systemUTC();
+            case SYSTEM_DEFAULT_ZONE -> Clock.systemDefaultZone();
+            case SYSTEM -> Clock.systemUTC();
         };
     }
 }
