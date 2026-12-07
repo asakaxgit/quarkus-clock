@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
-import java.util.Locale;
 import java.util.Optional;
 
 import jakarta.inject.Inject;
@@ -40,7 +39,7 @@ public class ClockJsonRpcService {
         Instant system = Instant.now();
         Instant current = clock.instant();
         return new ClockState(
-                configName(type),
+                type.name().toLowerCase(),
                 label(type),
                 zoneLabel(clock.getZone()),
                 current.truncatedTo(ChronoUnit.MILLIS).toString(),
@@ -79,7 +78,7 @@ public class ClockJsonRpcService {
 
     private AdjustableClock requireAdjustable() {
         return adjustable().orElseThrow(() -> new IllegalStateException(
-                "The " + configName(type) + " clock is read-only. Set quarkus.clock.type=adjustable to change it."));
+                "The " + type.name().toLowerCase() + " clock is read-only. Set quarkus.clock.type=adjustable to change it."));
     }
 
     private static Duration parseDuration(String value) {
@@ -108,23 +107,15 @@ public class ClockJsonRpcService {
         return duration.isNegative() ? -duration.negated().getSeconds() : duration.getSeconds();
     }
 
-    private static String configName(ClockType type) {
-        return type.name().toLowerCase(Locale.ROOT).replace('_', '-');
-    }
-
     private static String label(ClockType type) {
-        return switch (type) {
-            case SYSTEM -> "System";
-            case SYSTEM_DEFAULT_ZONE -> "System default zone";
-            case FIXED -> "Fixed";
-            case ADJUSTABLE -> "Adjustable";
-        };
+        String name = type.name();
+        return name.charAt(0) + name.substring(1).toLowerCase();
     }
 
     /**
      * Snapshot of the injected clock, sent to the Dev UI.
      *
-     * @param type {@code system}, {@code system-default-zone}, {@code fixed} or {@code adjustable}
+     * @param type {@code system}, {@code zoned}, {@code fixed} or {@code adjustable}
      * @param typeLabel display label of the type
      * @param zone zone of the clock; {@code UTC} for the UTC offset
      * @param instant {@code clock.instant()} as ISO-8601, millisecond precision

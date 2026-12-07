@@ -13,12 +13,19 @@ include::{examples-dir}/InjectClockExample.java[]
 
 By default (`quarkus.clock.type=system`), the bean is `Clock.systemUTC()`.
 
-== System default zone clock
+== Zoned clock
 
-Set `quarkus.clock.type=system-default-zone` to produce `Clock.systemDefaultZone()`.
-Date and time conversion then uses the JVM default time-zone (`ZoneId.systemDefault()`), while instants remain based on the system clock.
+Set `quarkus.clock.type=zoned` to produce a ticking system clock in a specific time-zone:
 
-Prefer an explicit `ZoneId` in application code when possible; this type is for cases that intentionally follow the host default zone.
+[source,properties]
+----
+quarkus.clock.type=zoned
+quarkus.clock.time-zone=Asia/Tokyo
+----
+
+The bean is `Clock.system(ZoneId.of("Asia/Tokyo"))`.
+If `quarkus.clock.time-zone` is not set, the bean is `Clock.systemDefaultZone()` and follows the JVM default time-zone (`ZoneId.systemDefault()`).
+Instants are the same as with the `system` type; only the zone used for date and time conversion differs.
 
 == Fixed clock
 

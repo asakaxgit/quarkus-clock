@@ -92,20 +92,18 @@ class ClockJsonRpcServiceTest {
     }
 
     @Test
-    void systemDefaultZoneClockState() {
-        ClockJsonRpcService service = service(Clock.systemDefaultZone(), ClockType.SYSTEM_DEFAULT_ZONE, null);
+    void zonedClockState() {
+        ClockJsonRpcService service = service(Clock.system(ZoneId.of("Asia/Tokyo")), ClockType.ZONED, null);
         ClockJsonRpcService.ClockState state = service.getState();
-        ZoneId zone = Clock.systemDefaultZone().getZone();
-        assertEquals("system-default-zone", state.type());
-        assertEquals("System default zone", service.getTypeLabel());
-        assertEquals(ZoneOffset.UTC.equals(zone.normalized()) ? "UTC" : zone.getId(), state.zone());
+        assertEquals("zoned", state.type());
+        assertEquals("Zoned", service.getTypeLabel());
+        assertEquals("Asia/Tokyo", state.zone());
         assertFalse(state.adjustable());
         assertNull(state.fixedInstant());
         assertTrue(Math.abs(state.differenceSeconds()) <= 1);
 
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> service.forward("PT1H"));
-        assertEquals("The system-default-zone clock is read-only. Set quarkus.clock.type=adjustable to change it.",
-                e.getMessage());
+        assertEquals("The zoned clock is read-only. Set quarkus.clock.type=adjustable to change it.", e.getMessage());
     }
 
     @Test

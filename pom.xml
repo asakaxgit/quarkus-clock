@@ -12,7 +12,7 @@
     <version>0.2.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Quarkus Clock - Parent</name>
-    <description>Injectable java.time.Clock with system, system-default-zone, fixed, and adjustable implementations for Quarkus.</description>
+    <description>Injectable java.time.Clock with system, fixed, and adjustable implementations for Quarkus.</description>
     <url>https://github.com/quarkiverse/quarkus-clock</url>
 
     <modules>
