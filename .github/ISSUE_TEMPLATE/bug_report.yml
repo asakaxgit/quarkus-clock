@@ -1,0 +1,42 @@
+name: Bug report
+description: Report something that does not work as documented
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: What happened, and what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: How to reproduce
+      description: Steps, configuration (`quarkus.clock.*`), and code. A link to a small reproducer project is best.
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Quarkus Clock version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: quarkus-version
+    attributes:
+      label: Quarkus version
+      placeholder: "4.0.1"
+    validations:
+      required: true
+  - type: input
+    id: java-version
+    attributes:
+      label: Java version and mode
+      placeholder: "Temurin 21, JVM (or native)"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and stack traces
+      render: text

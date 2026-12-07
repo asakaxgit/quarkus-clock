@@ -1,9 +1,10 @@
 # Quarkus Clock
 
 [![Version](https://img.shields.io/maven-central/v/io.quarkiverse.clock/quarkus-clock?logo=apache-maven&style=flat-square)](https://central.sonatype.com/artifact/io.quarkiverse.clock/quarkus-clock-parent)
+[![Docs](https://img.shields.io/badge/docs-quarkiverse-blue?style=flat-square)](https://docs.quarkiverse.io/quarkus-clock/dev/)
 [![Build](https://github.com/quarkiverse/quarkus-clock/actions/workflows/build.yml/badge.svg)](https://github.com/quarkiverse/quarkus-clock/actions/workflows/build.yml)
 
-Injectable `java.time.Clock` for Quarkus applications: the system clock by default, a fixed instant for deterministic tests, or an adjustable clock you can move in tests and development.
+Injectable `java.time.Clock` for Quarkus applications: the system clock by default, a system clock in a chosen time-zone, a fixed instant for deterministic tests, or an adjustable clock you can move in tests and development.
 
 ## Installation
 
@@ -25,18 +26,16 @@ implementation("io.quarkiverse.clock:quarkus-clock:${quarkusClockVersion}")
 
 ## Documentation
 
-User guide (Antora): see the `docs/` directory.
-Once this repository is registered in [quarkiverse-docs](https://github.com/quarkiverse/quarkiverse-docs), the guide is published at <https://docs.quarkiverse.io/quarkus-clock/dev/>.
+The user guide is published at <https://docs.quarkiverse.io/quarkus-clock/dev/>.
+Its sources are the Antora pages in the `docs/` directory.
 
 ## Contributing
 
-See the [Quarkiverse wiki](https://github.com/quarkiverse/quarkiverse/wiki) and [Quarkus CONTRIBUTING](https://github.com/quarkusio/quarkus/blob/main/CONTRIBUTING.md) for code style and workflow.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the build, code style, and pull request workflow.
 
-Build with format validation, the same way the Build workflow does:
-
-```bash
-mvn -B clean install -Dno-format
-```
+- Report bugs and request features in [GitHub Issues](https://github.com/quarkiverse/quarkus-clock/issues).
+- Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+- This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
