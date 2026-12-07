@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://docs.quarkiverse.io/quarkus-clock/dev/
+    about: Read the user guide before opening an issue.
+  - name: Security vulnerability
+    url: https://github.com/quarkiverse/quarkus-clock/security/advisories/new
+    about: Report security issues privately. Do not open a public issue.
+  - name: Question
+    url: https://github.com/quarkusio/quarkus/discussions
+    about: Ask usage questions in Quarkus GitHub Discussions.

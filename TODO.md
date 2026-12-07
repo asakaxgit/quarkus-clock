@@ -63,8 +63,8 @@ In `runtime/src/main/resources/META-INF/quarkus-extension.yaml`:
 ### 6. README alignment (optional wiki workflow)
 
 - [x] Replace scaffold `README.md` with project-specific content
-- [ ] Optionally include README in `index.adoc` via `include::./includes/README.adoc[]`
-- [ ] Add `README.adoc` copy step to `docs/pom.xml` `maven-resources-plugin` if syncing
+- [x] ~~Optionally include README in `index.adoc`~~ — not planned: `README.md` stays Markdown and links to the guide; `index.adoc` already covers the same overview and installation
+- [x] ~~Add `README.adoc` copy step to `docs/pom.xml`~~ — not needed without the include above
 
 ### 7. Local live preview (optional)
 
@@ -99,61 +99,26 @@ GitHub also surfaces `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` in the Community
 
 | File | Status |
 |------|--------|
-| `README.md` | Project-specific content |
+| `README.md` | Project-specific content, links to guide, contributing, security, code of conduct, issues |
 | `LICENSE` | Apache 2.0 (copyright filled in) |
 | `TODO.md` | Project backlog (this file) |
 | `.github/CODEOWNERS` | `@quarkiverse/quarkiverse-clock` |
-| `CONTRIBUTING.md` | Missing |
-| `CODE_OF_CONDUCT.md` | Missing |
-| `SECURITY.md` | Missing (optional until first release) |
+| `CONTRIBUTING.md` | Prerequisites, workflow, build, code style, tests, docs, commits, license |
+| `CODE_OF_CONDUCT.md` | Commonhaus Foundation Code of Conduct (same as Quarkus) with reporting contacts |
+| `SECURITY.md` | Supported versions, private reporting via GitHub Security Advisories, response timeline |
+| `.github/ISSUE_TEMPLATE/` | Bug report and feature request forms; links to docs, security reporting, Quarkus Discussions |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Summary + build/tests/docs checklist |
 | `.all-contributorsrc` | Missing (optional; some extensions use it) |
 
-Reference: [quarkus-mailpit](https://github.com/quarkiverse/quarkus-mailpit) has `CONTRIBUTING.md` + `CODE_OF_CONDUCT.md`;
-many extensions only ship `LICENSE` + `README.md`. Start with the essentials below.
-
-### `CONTRIBUTING.md` (recommended)
-
-GitHub convention is **`CONTRIBUTING.md`** (not `CONTRIBUTE.md`). Keep it short and point to Quarkus/Quarkiverse norms for the rest.
-
-- [ ] Create `CONTRIBUTING.md` at repo root
-- [ ] **Prerequisites** — JDK 17+, Maven 3.8.6+ (matches `quarkiverse-parent` enforcer)
-- [ ] **Workflow** — fork → branch → PR to `main` (direct push to `main` is blocked by branch ruleset)
-- [ ] **Build** — `./mvnw clean install`, `./mvnw -pl docs package` for docs
-- [ ] **Code style** — see [Code style](#code-style) below (do **not** copy the full Quarkus `CONTRIBUTING.md`)
-- [ ] **Tests** — unit tests in `deployment/`, integration tests in `integration-tests/`; run before opening a PR
-- [ ] **Documentation** — user docs in `docs/` (Antora); update pages when changing config or public API
-- [ ] **Commits** — atomic, meaningful messages; squash before merge if asked
-- [ ] **License** — contributions under Apache 2.0; consider [Developer Certificate of Origin (DCO)](https://developercertificate.org/) sign-off in commit messages (`Signed-off-by:`) — common in Quarkus ecosystem
-- [ ] Link to [Quarkus CONTRIBUTING](https://github.com/quarkusio/quarkus/blob/main/CONTRIBUTING.md#ide-config-and-code-style) for IDE setup details
-- [ ] Link to [Quarkiverse wiki](https://github.com/quarkiverse/quarkiverse/wiki) for org policies
-
-### `CODE_OF_CONDUCT.md` (recommended)
-
-- [ ] Add [Contributor Covenant](https://www.contributor-covenant.org/) (same pattern as other Quarkiverse extensions)
-- [ ] Set enforcement contact (maintainer email or GitHub issues)
-- [ ] Enables GitHub Community Standards “Code of conduct” badge
-
-### `README.md` (recommended)
-
-Replace scaffold text before or with the initial public push:
-
-- [x] One-paragraph description of the extension
-- [x] Maven (and Gradle) dependency snippet
-- [x] Link to published guide: `https://docs.quarkiverse.io/quarkus-clock/dev/` (once live)
-- [ ] Links to `CONTRIBUTING.md`, `LICENSE`, and issue tracker
-- [ ] Badges (Maven Central version — already present; add build status after CI is green)
-
-### `SECURITY.md` (optional, add before / with first release)
-
-- [ ] Supported versions table
-- [ ] How to report vulnerabilities privately (e.g. GitHub Security Advisories or maintainer email)
-- [ ] Expected response timeline
+- [x] `CONTRIBUTING.md` — prerequisites (JDK 21+, Maven 3.8.6+ from `quarkiverse-parent`), fork/branch/PR workflow, build, code style, tests, docs, commits, Apache 2.0 + optional DCO sign-off, links to Quarkus CONTRIBUTING and the Quarkiverse wiki
+- [x] `CODE_OF_CONDUCT.md` — follows the Commonhaus Foundation Code of Conduct (Quarkus' foundation) instead of a standalone Contributor Covenant copy, so reports go to a team that can act on them (`report@commonhaus.org`)
+- [x] `README.md` — links to `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `LICENSE`, issue tracker; Maven Central, docs, and build badges
+- [x] `SECURITY.md` — supported versions table, private reporting through GitHub Security Advisories (private vulnerability reporting is enabled), expected response timeline
+- [x] GitHub issue templates and PR template under `.github/`
 
 ### Optional / later
 
 - [ ] `.all-contributorsrc` — auto-acknowledge contributors in README (see [quarkus-cxf](https://github.com/quarkiverse/quarkus-cxf))
-- [ ] Sync `README.adoc` into Antora site (wiki workflow — see Documentation §6)
-- [ ] GitHub issue templates / PR template under `.github/` (bug report, extension question)
 
 ### Docs split: who reads what
 
@@ -169,7 +134,7 @@ Quarkiverse extensions follow the same formatting rules as Quarkus core. The [Ch
 
 ### How it is enforced here
 
-Parent POM (`quarkiverse-parent` v20) configures:
+Parent POM (`quarkiverse-parent` 26) configures:
 
 | Tool | Purpose |
 |------|---------|
@@ -177,6 +142,7 @@ Parent POM (`quarkiverse-parent` v20) configures:
 | `impsort-maven-plugin` | Import order using `eclipse.importorder` from the same JAR |
 
 On a normal build (without `-Dno-format`), `process-sources` **auto-formats** Java sources and sorts imports.
+With `-Dno-format`, the same phase **validates** formatting and import order instead, and fails on violations.
 
 **Format only (no full build):**
 
@@ -190,68 +156,22 @@ mvn process-sources
 mvn clean install
 ```
 
-**Validate formatting without rewriting files** (when `no-format` property is *not* set, `validate` phase runs formatter + impsort checks):
-
-```bash
-mvn validate
-```
-
-### IDE setup (for contributors)
-
-Do **not** duplicate the long Eclipse/IDEA sections from Quarkus `CONTRIBUTING.md` in this repo. In `CONTRIBUTING.md`, link to Quarkus and add these project-specific notes:
-
-1. Formatter config lives in the Maven artifact, not in this repository:
-   ```bash
-   jar tf ~/.m2/repository/io/quarkus/quarkus-ide-config/3.0.0.Final/quarkus-ide-config-3.0.0.Final.jar
-   # eclipse-format.xml, eclipse.importorder
-   ```
-   Run `mvn process-sources` once so the JAR is downloaded, then point your IDE at those extracted paths (or extract them to a local `ide-config/` folder if the team prefers).
-
-2. **IntelliJ IDEA** — install [Adapter for Eclipse Code Formatter](https://plugins.jetbrains.com/plugin/6546-eclipse-code-formatter), use `eclipse-format.xml`, enable optimize imports from `eclipse.importorder`, set wildcard import threshold to `999` (see [Quarkus IDEA setup](https://github.com/quarkusio/quarkus/blob/main/CONTRIBUTING.md#idea-setup)).
-
-3. **Eclipse** — import `eclipse-format.xml` and `eclipse.importorder` under Java → Code Style (see [Quarkus Eclipse setup](https://github.com/quarkusio/quarkus/blob/main/CONTRIBUTING.md#eclipse-setup)).
-
-4. **Line endings** — LF (configured in parent formatter plugin).
-
-### Coding guidelines to mention in `CONTRIBUTING.md`
-
-Summarize from [Quarkus coding guidelines](https://github.com/quarkusio/quarkus/blob/main/CONTRIBUTING.md#coding-guidelines), adapted for an extension:
-
-- No `@author` Javadoc tags (use Git history)
-- Meaningful, atomic commits; squash fixups before merge
-- Prefer limiting lambdas/streams in **runtime** code where footprint matters
-- No `@author`-style license headers required in every file (root `LICENSE` is enough unless you add headers later)
-- Update tests and Antora docs when changing behavior or configuration
-
-### CI gap (fix recommended)
-
-`.github/workflows/build.yml` currently runs:
+**Validate formatting without rewriting files** (what CI does):
 
 ```bash
 mvn -B clean install -Dno-format
 ```
 
-`-Dno-format` **disables** both auto-format and format validation from `quarkiverse-parent`. The [checklist wiki](https://github.com/quarkiverse/quarkiverse/wiki/checklistfornewprojects) expects CI to fail when sources are not formatted.
+Contributor-facing instructions (IDE setup, coding guidelines, pre-PR checks) live in [`CONTRIBUTING.md`](CONTRIBUTING.md#code-style).
 
-- [ ] Remove `-Dno-format` from CI (or run a separate `mvn validate` job without it)
-- [ ] Run `mvn process-sources` locally and commit formatted sources before enabling strict CI
-- [ ] Document in `CONTRIBUTING.md`: run `mvn process-sources` before every PR
+### CI formatting check
 
-### `CONTRIBUTING.md` code-style section (draft outline)
+`.github/workflows/build.yml` runs `mvn -B clean install -Dno-format`. In `quarkiverse-parent`, `-Dno-format` activates the
+`validate` profile (`formatter:validate` + `impsort:check`) instead of the `format` profile, so **CI already fails on unformatted
+sources**. No workflow change is needed.
 
-```markdown
-## Code style
-
-This project uses the Quarkus code style via `quarkiverse-parent` (Eclipse formatter + import order).
-
-Before opening a PR:
-
-    mvn process-sources
-    mvn clean install
-
-IDE setup: see [Quarkus CONTRIBUTING — IDE config and code style](https://github.com/quarkusio/quarkus/blob/main/CONTRIBUTING.md#ide-config-and-code-style).
-Formatter files: `eclipse-format.xml` and `eclipse.importorder` from `io.quarkus:quarkus-ide-config` (in your local Maven repository after the first build).
-```
+- [x] Confirm CI validates formatting (`-Dno-format` → `validate` profile in `quarkiverse-parent` 26)
+- [x] Document in `CONTRIBUTING.md`: run `mvn process-sources` before every PR
 
 ## Features roadmap (next milestones)
 
