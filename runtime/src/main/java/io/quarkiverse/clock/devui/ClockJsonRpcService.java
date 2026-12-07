@@ -115,7 +115,7 @@ public class ClockJsonRpcService {
     /**
      * Snapshot of the injected clock, sent to the Dev UI.
      *
-     * @param type {@code system}, {@code fixed} or {@code adjustable}
+     * @param type {@code system}, {@code zoned}, {@code fixed} or {@code adjustable}
      * @param typeLabel display label of the type
      * @param zone zone of the clock; {@code UTC} for the UTC offset
      * @param instant {@code clock.instant()} as ISO-8601, millisecond precision

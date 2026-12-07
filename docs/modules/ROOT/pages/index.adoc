@@ -8,6 +8,7 @@ Use the system clock in production, a fixed instant for deterministic tests, or 
 Supported clock types:
 
 * `system` (default) — `Clock.systemUTC()`
+* `zoned` — `Clock.system(zone)`, or `Clock.systemDefaultZone()` when no time-zone is set
 * `fixed` — a constant ISO-8601 instant
 * `adjustable` — an `AdjustableClock` you can advance or travel
 

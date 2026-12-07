@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
@@ -88,6 +89,21 @@ class ClockJsonRpcServiceTest {
         assertFalse(state.adjustable());
         assertNull(state.fixedInstant());
         assertTrue(Math.abs(state.differenceSeconds()) <= 1);
+    }
+
+    @Test
+    void zonedClockState() {
+        ClockJsonRpcService service = service(Clock.system(ZoneId.of("Asia/Tokyo")), ClockType.ZONED, null);
+        ClockJsonRpcService.ClockState state = service.getState();
+        assertEquals("zoned", state.type());
+        assertEquals("Zoned", service.getTypeLabel());
+        assertEquals("Asia/Tokyo", state.zone());
+        assertFalse(state.adjustable());
+        assertNull(state.fixedInstant());
+        assertTrue(Math.abs(state.differenceSeconds()) <= 1);
+
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> service.forward("PT1H"));
+        assertEquals("The zoned clock is read-only. Set quarkus.clock.type=adjustable to change it.", e.getMessage());
     }
 
     @Test

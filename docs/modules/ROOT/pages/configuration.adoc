@@ -9,11 +9,15 @@ Configuration properties use the `quarkus.clock` prefix.
 
 |`quarkus.clock.type`
 |`system`
-|One of `system`, `fixed`, `adjustable`. Enum values are matched case-insensitively.
+|One of `system`, `zoned`, `fixed`, `adjustable`. Enum values are matched case-insensitively.
 
 |`quarkus.clock.fixed-instant`
 |_(empty)_
 |Required when `type=fixed`. Must be a valid ISO-8601 instant (for example `2000-01-01T00:00:00Z`).
+
+|`quarkus.clock.time-zone`
+|_(empty)_
+|Used when `type=zoned`. A `ZoneId` such as `Asia/Tokyo` or `+09:00`. When empty, the JVM default time-zone is used.
 |===
 
 [[extension-configuration-reference]]

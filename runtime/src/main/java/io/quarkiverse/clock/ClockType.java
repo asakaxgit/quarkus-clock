@@ -5,6 +5,7 @@ package io.quarkiverse.clock;
  */
 public enum ClockType {
     SYSTEM,
+    ZONED,
     FIXED,
     ADJUSTABLE
 }

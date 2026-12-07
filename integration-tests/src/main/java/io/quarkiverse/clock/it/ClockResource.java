@@ -27,6 +27,12 @@ public class ClockResource {
         return clock.instant().toString();
     }
 
+    @GET
+    @Path("/zone")
+    public String zone() {
+        return clock.getZone().getId();
+    }
+
     @POST
     @Path("/forward")
     public String forward(@QueryParam("seconds") long seconds) {

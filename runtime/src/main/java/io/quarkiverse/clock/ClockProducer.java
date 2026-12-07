@@ -2,6 +2,7 @@ package io.quarkiverse.clock;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
@@ -15,12 +16,15 @@ public class ClockProducer {
 
     private final ClockType type;
     private final Optional<String> fixedInstant;
+    private final Optional<String> timeZone;
 
     ClockProducer(
             @ConfigProperty(name = "quarkus.clock.type", defaultValue = "system") ClockType type,
-            @ConfigProperty(name = "quarkus.clock.fixed-instant") Optional<String> fixedInstant) {
+            @ConfigProperty(name = "quarkus.clock.fixed-instant") Optional<String> fixedInstant,
+            @ConfigProperty(name = "quarkus.clock.time-zone") Optional<String> timeZone) {
         this.type = type;
         this.fixedInstant = fixedInstant;
+        this.timeZone = timeZone;
     }
 
     @Produces
@@ -33,7 +37,8 @@ public class ClockProducer {
                                     "quarkus.clock.fixed-instant must be set when quarkus.clock.type=fixed"))),
                     ZoneOffset.UTC);
             case ADJUSTABLE -> new AdjustableClock();
-            default -> Clock.systemUTC();
+            case ZONED -> timeZone.map(ZoneId::of).map(Clock::system).orElseGet(Clock::systemDefaultZone);
+            case SYSTEM -> Clock.systemUTC();
         };
     }
 }

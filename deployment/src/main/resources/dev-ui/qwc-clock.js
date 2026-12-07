@@ -39,6 +39,7 @@ const TRAVEL_CHIPS = [
 
 const BEHAVIOUR = {
     system: 'Ticking — follows the host clock',
+    zoned: 'Ticking — follows the host clock in the configured zone',
     fixed: 'Frozen — set by configuration',
     adjustable: 'Frozen — moves only when you change it',
 };
@@ -514,6 +515,7 @@ export class QwcClock extends QwcHotReloadElement {
         // qui-badge reads its level only when attached, so each type gets its own element.
         switch (type) {
             case 'system':
+            case 'zoned':
                 return html`<qui-badge level="success" pill><span>${label}</span></qui-badge>`;
             case 'fixed':
                 return html`<qui-badge level="contrast" pill><span>${label}</span></qui-badge>`;

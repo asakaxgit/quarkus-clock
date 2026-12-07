@@ -15,7 +15,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The clock implementation to use. Supported values: `system`, `fixed`, `adjustable`.
+The clock implementation to use. Supported values: `system`, `zoned`, `fixed`, `adjustable`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -25,7 +25,7 @@ ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_CLOCK_TYPE+++`
 endif::add-copy-button-to-env-var[]
 --
-a|`system`, `fixed`, `adjustable`
+a|`system`, `zoned`, `fixed`, `adjustable`
 |`+++system+++`
 
 a|icon:lock[title=Fixed at build time] [[quarkus-clock_quarkus-clock-fixed-instant]] [.property-path]##link:#quarkus-clock_quarkus-clock-fixed-instant[`+++quarkus.clock.fixed-instant+++`]##
@@ -44,6 +44,27 @@ Environment variable: env_var_with_copy_button:+++QUARKUS_CLOCK_FIXED_INSTANT+++
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_CLOCK_FIXED_INSTANT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-clock_quarkus-clock-time-zone]] [.property-path]##link:#quarkus-clock_quarkus-clock-time-zone[`+++quarkus.clock.time-zone+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.clock.time-zone+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The time-zone to use when `quarkus.clock.type=zoned`. Must be a valid `ZoneId`, e.g. `Asia/Tokyo` or `{plus}09:00`. If not set, the JVM default time-zone (`ZoneId.systemDefault()`) is used.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_CLOCK_TIME_ZONE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_CLOCK_TIME_ZONE+++`
 endif::add-copy-button-to-env-var[]
 --
 |string
