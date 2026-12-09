@@ -176,18 +176,18 @@ sources**. No workflow change is needed.
 ## Features roadmap (next milestones)
 
 Next feature milestones, mirroring the [unified-clock](https://github.com/asakaxgit/unified-clock) (Node/TypeScript port) roadmap where it applies to the Java side, plus the plans proposed in [quarkusio/quarkus#54692](https://github.com/quarkusio/quarkus/issues/54692).
-JavaScript-only items from that roadmap are intentionally skipped: timers/scheduler (0.3.0), Temporal `Instant` output and framework recipes (0.4.0).
+JavaScript-only items from that roadmap are intentionally skipped: timers/scheduler (unified-clock 0.3.0), Temporal `Instant` output and framework recipes (unified-clock 0.4.0).
 
-### Next release — More clock types and a test helper
+### 0.3.0 — More clock types and a test helper
 
-Planned as 0.2.0; 0.2.0 shipped the Dev UI and the `zoned` type first, so these land in the next release.
+Originally planned as 0.2.0; 0.2.0 shipped the Dev UI and the `zoned` type instead, so this milestone and the ones after it each shifted by one minor version.
 
 - [x] Offset clock as a new `quarkus.clock.type` value (backed by `Clock.offset`), e.g. `quarkus.clock.offset=PT5M`
 - [x] Ticking clock as a new `quarkus.clock.type` value (backed by `Clock.tick`), e.g. `quarkus.clock.tick=PT1S`
 - [x] `withClock`-style test helper for Quarkus tests: run a block (or a test) against a given clock and restore the previous one afterwards (`Clocks.withClock` / `Clocks.useClock`)
 - [x] Config reference, usage page and tests for the new types
 
-### 0.5.0 — External clock sources
+### 0.6.0 — External clock sources
 
 #### NTP-synced clocks
 
