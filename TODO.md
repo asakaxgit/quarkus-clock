@@ -26,24 +26,26 @@ Local preview: `mvn -pl docs package` → `docs/target/generated-docs/index.html
 
 Open backlog items in the order maintainers should tackle them next. Shipped milestones, documentation history, and code-style notes stay in the sections below.
 
-### 1. Release 0.3.0 — offset/tick clocks, test helper, Quarkus 4.0.2.1
+**Versioning vs [unified-clock](https://github.com/asakaxgit/unified-clock):** quarkus-clock uses **contiguous** minor versions (**0.3.0** → **0.4.0** → **0.5.0**). We do **not** mirror two **JavaScript-only** unified-clock milestones (timers/scheduler; Temporal/framework recipes)—those are skipped on the Java side rather than leaving empty **quarkus-clock** minor numbers. When **0.2.0** shipped Dev UI and `zoned` instead of the originally planned “more clock types” slice, later Java milestones shifted by **+1** minor once; that is already folded into **0.3.0** below.
 
-Ship **0.3.0** to Maven Central. Feature work is already merged on `main`: **offset** and **tick** `quarkus.clock.type` values, **`Clocks.withClock` / `Clocks.useClock`** for tests, docs/tests for those types, and the Quarkus **4.0.2.1** dependency bump.
+### 1. Milestone 0.3.0 — Release (offset/tick clocks, test helper, Quarkus 4.0.2.1)
+
+Ship **0.3.0** to Maven Central. Feature work is already merged on `main`: **offset** and **tick** `quarkus.clock.type` values, **`Clocks.withClock` / `Clocks.useClock`** test helper, docs/tests for those types, and the Quarkus **4.0.2.1** bump.
 
 - [ ] Prepare and perform the **0.3.0** release (Quarkiverse `prepare-release` / `perform-release` workflows)
 
-### 2. Small cleanups — extension catalog, ecosystem CI, optional polish
+### 2. Milestone 0.4.0 — Small cleanups (catalog, ecosystem CI, optional polish)
 
-Tick off infrastructure that is already live, then optional contributor/docs niceties.
+Tick off infrastructure that is already live, plus optional contributor/docs niceties (can ship independently or alongside a patch release).
 
 - [x] Register extension in [quarkus-extension-catalog](https://github.com/quarkusio/quarkus-extension-catalog)
 - [x] Register in [Quarkus Ecosystem CI](https://github.com/quarkusio/quarkus-ecosystem-ci) (`.github/workflows/quarkus-snapshot.yaml`, `ecosystem_ci_repo_path: quarkiverse-clock`)
 - [ ] **Optional — quarkus-antora live preview:** add [quarkus-antora](https://github.com/quarkiverse/quarkus-antora) to `docs/pom.xml` and document `mvn -pl docs package quarkus:dev` → press `w` for browser preview with live reload (see [Documentation tasks §7](#7-local-live-preview-optional))
 - [ ] **Optional — `.all-contributorsrc`:** auto-acknowledge contributors in README (see [Fundamental repository docs](#optional--later) and [quarkus-cxf](https://github.com/quarkiverse/quarkus-cxf))
 
-### 3. Milestone 0.6.0 — external clock sources
+### 3. Milestone 0.5.0 — External clock sources
 
-**NTP-synced clocks** (periodic resync, configurable pools, stratum filtering, offset averaging), **PTP nanosecond mode** (`clock_gettime` via Java's FFM API for MiFID II / IEEE 1588), and **shared accuracy metadata** (last sync age, error bound, source/stratum) matching [unified-clock](https://github.com/asakaxgit/unified-clock) where both projects ship it. Mirrors [quarkusio/quarkus#54692](https://github.com/quarkusio/quarkus/issues/54692) on the Java side.
+**NTP-synced clocks** (periodic resync, configurable server pools, stratum filtering, offset averaging), **PTP nanosecond mode** (`clock_gettime` via Java's FFM API for MiFID II / IEEE 1588), and **shared accuracy metadata** (last sync age, error bound, source/stratum) matching [unified-clock](https://github.com/asakaxgit/unified-clock) where both projects ship it. Mirrors [quarkusio/quarkus#54692](https://github.com/quarkusio/quarkus/issues/54692) on the Java side.
 
 #### 3.1 NTP-synced clocks
 
@@ -110,7 +112,7 @@ In `runtime/src/main/resources/META-INF/quarkus-extension.yaml`:
 
 ### 7. Local live preview (optional)
 
-Optional; tracked under [Remaining work §2](#2-small-cleanups--extension-catalog-ecosystem-ci-optional-polish).
+Optional; tracked under [Remaining work §2](#2-milestone-040--small-cleanups-catalog-ecosystem-ci-optional-polish) (0.4.0).
 
 - [ ] Add [quarkus-antora](https://github.com/quarkiverse/quarkus-antora) to `docs/pom.xml`
 - [ ] Document workflow: `mvn -pl docs package quarkus:dev` → press `w` for browser preview with live reload
@@ -162,7 +164,7 @@ GitHub also surfaces `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` in the Community
 
 ### Optional / later
 
-Optional; tracked under [Remaining work §2](#2-small-cleanups--extension-catalog-ecosystem-ci-optional-polish).
+Optional; tracked under [Remaining work §2](#2-milestone-040--small-cleanups-catalog-ecosystem-ci-optional-polish) (0.4.0).
 
 - [ ] `.all-contributorsrc` — auto-acknowledge contributors in README (see [quarkus-cxf](https://github.com/quarkiverse/quarkus-cxf))
 
@@ -221,13 +223,13 @@ sources**. No workflow change is needed.
 
 ## Features roadmap (shipped & planned)
 
-Mirrors the [unified-clock](https://github.com/asakaxgit/unified-clock) (Node/TypeScript port) roadmap on the Java side where it applies, plus [quarkusio/quarkus#54692](https://github.com/quarkusio/quarkus/issues/54692).
-JavaScript-only items are skipped: timers/scheduler (unified-clock 0.3.0), Temporal `Instant` output and framework recipes (unified-clock 0.4.0).
+Aligns with the [unified-clock](https://github.com/asakaxgit/unified-clock) (Node/TypeScript port) roadmap on the Java side where it applies, plus [quarkusio/quarkus#54692](https://github.com/quarkusio/quarkus/issues/54692).
+**Not ported (JS-only on unified-clock):** timers/scheduler and Temporal `Instant` output / framework recipes—we skip those releases rather than leaving unused **quarkus-clock** minor versions.
 **Open feature work** lives in [Remaining work (execution order)](#remaining-work-execution-order) above.
 
 ### 0.3.0 — More clock types and a test helper (merged; release pending)
 
-Originally planned as 0.2.0; 0.2.0 shipped the Dev UI and the `zoned` type instead, so later milestones shifted by one minor version. Release tracking: [§1](#1-release-030--offsettick-clocks-test-helper-quarkus-4021).
+Originally slated before **0.2.0**; **0.2.0** shipped Dev UI and `zoned` instead, so this milestone became **0.3.0**. Release checkbox: [§1](#1-milestone-030--release-offsettick-clocks-test-helper-quarkus-4021).
 
 - [x] Offset clock as a new `quarkus.clock.type` value (backed by `Clock.offset`), e.g. `quarkus.clock.offset=PT5M`
 - [x] Ticking clock as a new `quarkus.clock.type` value (backed by `Clock.tick`), e.g. `quarkus.clock.tick=PT1S`
@@ -235,9 +237,13 @@ Originally planned as 0.2.0; 0.2.0 shipped the Dev UI and the `zoned` type inste
 - [x] Config reference, usage page and tests for the new types
 - [x] Quarkus **4.0.2.1** bump (`quarkus.version` in parent POM)
 
-### 0.6.0 — External clock sources (planned)
+### 0.4.0 — Small cleanups (planned)
 
-Detail and checkboxes: [Remaining work §3](#3-milestone-060--external-clock-sources).
+Catalog, ecosystem CI, and optional docs/contributor polish: [Remaining work §2](#2-milestone-040--small-cleanups-catalog-ecosystem-ci-optional-polish).
+
+### 0.5.0 — External clock sources (planned)
+
+Detail and checkboxes: [Remaining work §3](#3-milestone-050--external-clock-sources).
 
 ### Dev UI
 
@@ -245,13 +251,13 @@ Detail and checkboxes: [Remaining work §3](#3-milestone-060--external-clock-sou
 
 ## Related (non-docs) backlog
 
-Historical infra and release tasks. Active registration items are in [Remaining work §2](#2-small-cleanups--extension-catalog-ecosystem-ci-optional-polish).
+Historical infra and release tasks. Open items: **0.3.0** release [§1](#1-milestone-030--release-offsettick-clocks-test-helper-quarkus-4021); catalog / ecosystem CI / optional polish [§2](#2-milestone-040--small-cleanups-catalog-ecosystem-ci-optional-polish).
 
 - [x] Initial push to `quarkiverse/quarkus-clock` and follow branch/PR workflow
 - [x] Register extension in [quarkus-extension-catalog](https://github.com/quarkusio/quarkus-extension-catalog)
 - [x] Register in [Quarkus Ecosystem CI](https://github.com/quarkusio/quarkus-ecosystem-ci)
 - [x] First Maven Central release (0.1.0)
-- [ ] **0.3.0** Maven Central release — see [Remaining work §1](#1-release-030--offsettick-clocks-test-helper-quarkus-4021)
+- [ ] **0.3.0** Maven Central release — see [Remaining work §1](#1-milestone-030--release-offsettick-clocks-test-helper-quarkus-4021)
 
 ## References
 
